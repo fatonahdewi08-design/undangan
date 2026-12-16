@@ -40,14 +40,12 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        /* Kustomisasi Animasi & Gaya Tambahan */
         body {
             background-color: #FAF7F2;
             color: #2C2A27;
             overflow-x: hidden;
         }
 
-        /* Animasi Buka Cover */
         #cover-overlay {
             transition: transform 1.1s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.9s ease;
         }
@@ -57,7 +55,6 @@
             pointer-events: none;
         }
 
-        /* Animasi Scroll Reveal */
         .reveal {
             opacity: 0;
             transform: translateY(28px);
@@ -68,7 +65,6 @@
             transform: translateY(0);
         }
 
-        /* Animasi Melayang Halus pada Ornamen */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px) rotate(0deg); }
             50% { transform: translateY(-6px) rotate(1.5deg); }
@@ -77,7 +73,6 @@
             animation: floatSlow 6s ease-in-out infinite;
         }
 
-        /* Animasi Piringan Musik Berputar */
         @keyframes spinSlow {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -86,7 +81,6 @@
             animation: spinSlow 8s linear infinite;
         }
 
-        /* Custom Scrollbar untuk Daftar Ucapan */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
         }
@@ -99,7 +93,6 @@
             border-radius: 10px;
         }
 
-        /* Bingkai Arch Elegan */
         .arch-frame {
             border-radius: 9999px 9999px 24px 24px;
         }
@@ -107,14 +100,15 @@
 </head>
 <body class="font-sans antialiased selection:bg-gold/20 selection:text-charcoal">
 
+    <!-- Elemen Audio Latar Utama -->
+    <audio id="bg-audio" loop preload="metadata"></audio>
+
     <!-- =====================================================================
          1. SAMPUL UNDANGAN (COVER OVERLAY)
     ====================================================================== -->
     <section id="cover-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-ivory px-5 py-8 overflow-hidden">
-        <!-- Latar Belakang Tekstur & Gradien Lembut -->
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_#F3EDE2_0%,_#FAF7F2_65%,_#EFE7DA_100%)]"></div>
         
-        <!-- Ornamen Floral SVG Kiri Atas -->
         <svg class="absolute -top-6 -left-6 w-48 sm:w-64 text-sage/20 pointer-events-none animate-float" viewBox="0 0 200 200" fill="none">
             <path d="M10 180C25 110 85 45 185 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
             <path d="M55 120C35 115 20 95 25 75C45 80 60 100 55 120Z" fill="currentColor" fill-opacity="0.35"/>
@@ -125,7 +119,6 @@
             <circle cx="42" cy="145" r="3" fill="#B08D57" fill-opacity="0.4"/>
         </svg>
 
-        <!-- Ornamen Floral SVG Kanan Bawah -->
         <svg class="absolute -bottom-6 -right-6 w-48 sm:w-64 text-sage/20 pointer-events-none rotate-180 animate-float" viewBox="0 0 200 200" fill="none">
             <path d="M10 180C25 110 85 45 185 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
             <path d="M55 120C35 115 20 95 25 75C45 80 60 100 55 120Z" fill="currentColor" fill-opacity="0.35"/>
@@ -134,13 +127,11 @@
             <circle cx="145" cy="30" r="4" fill="#B08D57" fill-opacity="0.4"/>
         </svg>
 
-        <!-- Kartu Utama Cover -->
         <div class="relative z-10 max-w-md w-full text-center border border-gold/30 bg-white/65 backdrop-blur-md rounded-3xl p-8 sm:p-10 shadow-[0_20px_50px_rgba(44,42,39,0.08)]">
             <p class="uppercase tracking-[0.28em] text-[11px] sm:text-xs text-sage font-medium mb-4">
                 The Wedding of
             </p>
 
-            <!-- Monogram Lingkaran -->
             <div class="w-20 h-20 mx-auto mb-5 rounded-full border border-gold/40 bg-ivory/80 flex items-center justify-center shadow-inner">
                 <span class="font-serif text-3xl italic text-gold font-semibold tracking-wider">V &amp; G</span>
             </div>
@@ -161,7 +152,6 @@
                 Ballroom Hotel HARRIS Samarinda
             </p>
 
-            <!-- Kotak Nama Tamu Dinamis (?to=NamaTamu) -->
             <div class="bg-ivory/90 border border-sand rounded-2xl px-5 py-4 mb-7">
                 <p class="text-[11px] uppercase tracking-widest text-muted mb-1">Kepada Yth. Bapak/Ibu/Saudara/i</p>
                 <p id="guest-name-display" class="font-serif text-xl sm:text-2xl font-semibold text-charcoal">
@@ -178,14 +168,51 @@
     </section>
 
     <!-- =====================================================================
-         2. FLOATING MUSIC CONTROL & TOAST NOTIFICATION
+         2. FLOATING MUSIC CONTROL, SONG PICKER & TOAST NOTIFICATION
     ====================================================================== -->
-    <!-- Tombol Musik Mengambang -->
-    <button id="music-toggle-btn" type="button" aria-label="Putar atau Jeda Musik Latar" title="Musik Latar Romantis" class="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 rounded-full bg-white/90 backdrop-blur-md border border-gold/40 text-gold-dark shadow-lg flex items-center justify-center hover:bg-ivory transition-all duration-300">
-        <i id="music-icon" data-lucide="music" class="w-5 h-5"></i>
-    </button>
+    <div class="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5">
+        <!-- Popover Ganti Lagu Cepat -->
+        <div id="music-popover" class="hidden w-72 bg-white/95 backdrop-blur-md border border-gold/40 rounded-2xl p-4 shadow-2xl text-left">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-gold-dark">Musik Latar</span>
+                <button id="close-music-popover" type="button" class="text-muted hover:text-charcoal" aria-label="Tutup Pengaturan Musik">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p id="music-track-label" class="text-xs text-charcoal font-medium truncate mb-3">
+                Nada Lembut Bawaan
+            </p>
 
-    <!-- Notifikasi Toast (Untuk Salin Rekening & RSVP) -->
+            <div class="space-y-2">
+                <input id="music-url-input" type="url" placeholder="Tempel URL lagu (.mp3 / .ogg)..." class="w-full px-3 py-2 rounded-xl bg-ivory border border-sand text-xs text-charcoal focus:outline-none focus:border-gold">
+                <div class="flex gap-1.5">
+                    <button id="apply-music-url-btn" type="button" class="flex-1 py-1.5 px-3 rounded-lg bg-sage-dark hover:bg-sage text-ivory text-xs font-medium transition">
+                        Pakai URL
+                    </button>
+                    <label class="cursor-pointer py-1.5 px-3 rounded-lg bg-ivory hover:bg-sand/70 border border-gold/30 text-charcoal text-xs font-medium transition inline-flex items-center gap-1">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-gold-dark"></i>
+                        <span>File</span>
+                        <input id="music-file-input" type="file" accept="audio/*" class="hidden">
+                    </label>
+                </div>
+                <button id="reset-default-music-btn" type="button" class="w-full py-1 text-[11px] text-muted hover:text-charcoal underline">
+                    Kembali ke Nada Bawaan
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Tombol Musik -->
+        <div class="flex items-center gap-1.5">
+            <button id="music-settings-btn" type="button" aria-label="Ganti Lagu Latar" title="Ganti Lagu" class="w-9 h-9 rounded-full bg-white/90 backdrop-blur-md border border-gold/30 text-muted hover:text-gold-dark shadow flex items-center justify-center transition">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </button>
+            <button id="music-toggle-btn" type="button" aria-label="Putar atau Jeda Musik Latar" title="Musik Latar Romantis" class="w-12 h-12 rounded-full bg-white/90 backdrop-blur-md border border-gold/40 text-gold-dark shadow-lg flex items-center justify-center hover:bg-ivory transition-all duration-300">
+                <i id="music-icon" data-lucide="music" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
     <div id="toast-notification" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-300 transform -translate-y-3">
         <div class="bg-charcoal text-ivory text-xs sm:text-sm px-5 py-3 rounded-full shadow-xl flex items-center gap-2 border border-gold/30">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-gold"></i>
@@ -224,7 +251,6 @@
 
         <!-- HERO SECTION -->
         <header id="hero" class="relative min-h-[92vh] flex items-center justify-center px-5 py-16 text-center overflow-hidden bg-gradient-to-b from-cream/70 via-ivory to-ivory">
-            <!-- Dekorasi Lingkaran Halus -->
             <div class="absolute w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] rounded-full border border-gold/20 pointer-events-none"></div>
             <div class="absolute w-[380px] h-[380px] sm:w-[580px] sm:h-[580px] rounded-full border border-sage/15 pointer-events-none"></div>
 
@@ -233,15 +259,13 @@
                     Undangan Pernikahan
                 </p>
 
-                <!-- Bingkai Foto Utama Hero -->
                 <div class="w-56 h-72 sm:w-64 sm:h-80 mx-auto mb-8 p-2.5 border border-gold/40 arch-frame bg-white/70 shadow-xl">
                     <img 
-    src="AKSANA-678.jpg" 
-    onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Varissa+%26+Ghoni'"
-    alt="Varissa dan Ghoni" 
-    class="w-full h-full object-cover arch-frame"
->
-
+                        src="AKSANA-678.jpg" 
+                        onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Varissa+%26+Ghoni'"
+                        alt="Varissa dan Ghoni" 
+                        class="w-full h-full object-cover arch-frame"
+                    >
                 </div>
 
                 <h2 class="font-serif text-5xl sm:text-7xl font-semibold text-charcoal tracking-tight mb-3">
@@ -289,55 +313,49 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-11 gap-8 items-center">
-                <!-- Profil Mempelai Wanita -->
-                <!-- Profil Mempelai Wanita -->
-<div class="md:col-span-5 text-center bg-white/80 border border-sand rounded-3xl p-7 sm:p-9 shadow-sm reveal">
-    <div class="w-44 h-56 mx-auto mb-6 p-2 border border-gold/40 arch-frame bg-ivory shadow-md">
-        <img 
-            src="AKSANA-737.jpg" 
-            onerror="this.src='https://placehold.co/500x650/F3EDE2/8F6F3E?text=Mempelai+Wanita'"
-            alt="Varissa" 
-            class="w-full h-full object-cover arch-frame"
-        >
-    </div>
+                <div class="md:col-span-5 text-center bg-white/80 border border-sand rounded-3xl p-7 sm:p-9 shadow-sm reveal">
+                    <div class="w-44 h-56 mx-auto mb-6 p-2 border border-gold/40 arch-frame bg-ivory shadow-md">
+                        <img 
+                            src="AKSANA-737.jpg" 
+                            onerror="this.src='https://placehold.co/500x650/F3EDE2/8F6F3E?text=Mempelai+Wanita'"
+                            alt="Varissa" 
+                            class="w-full h-full object-cover arch-frame"
+                        >
+                    </div>
 
                     <span class="inline-block text-[11px] uppercase tracking-[0.22em] text-sage font-medium mb-2">The Bride</span>
                     <h3 class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mb-1">Varissa</h3>
-                    <!-- Placeholder Nama Lengkap (Mudah Diedit) -->
-                    <p class="font-serif italic text-lg text-gold-dark mb-4">Varissa [Nama Lengkap], S.Kom.</p>
+                    <p class="font-serif italic text-lg text-gold-dark mb-4">Varissa Madinah, S.E.</p>
                     <div class="h-[1px] w-16 bg-sand mx-auto mb-4"></div>
                     <p class="text-xs text-muted leading-relaxed">
                         Putri dari pasangan<br>
-                        <strong class="text-charcoal font-medium">Bapak [Nama Ayah Varissa]</strong><br>
-                        &amp; <strong class="text-charcoal font-medium">Ibu [Nama Ibu Varissa]</strong>
+                        <strong class="text-charcoal font-medium">Bapak Herryanto, S.P., S.E., M.E.</strong><br>
+                        &amp; <strong class="text-charcoal font-medium">Ibu Kartika Anggraini, S.P.</strong>
                     </p>
                 </div>
 
-                <!-- Simbol Ampersand Tengah -->
                 <div class="md:col-span-1 text-center reveal">
                     <span class="font-serif italic text-5xl sm:text-6xl text-gold select-none">&amp;</span>
                 </div>
 
-                <!-- Profil Mempelai Pria -->
                 <div class="md:col-span-5 text-center bg-white/80 border border-sand rounded-3xl p-7 sm:p-9 shadow-sm reveal">
-    <div class="w-44 h-56 mx-auto mb-6 p-2 border border-gold/40 arch-frame bg-ivory shadow-md">
-        <img 
-            src="AKSANA-760.jpg" 
-            onerror="this.src='https://placehold.co/500x650/F3EDE2/8F6F3E?text=Mempelai+Pria'"
-            alt="Ghoni" 
-            class="w-full h-full object-cover arch-frame"
-        >
-    </div>
+                    <div class="w-44 h-56 mx-auto mb-6 p-2 border border-gold/40 arch-frame bg-ivory shadow-md">
+                        <img 
+                            src="AKSANA-760.jpg" 
+                            onerror="this.src='https://placehold.co/500x650/F3EDE2/8F6F3E?text=Mempelai+Pria'"
+                            alt="Ghoni" 
+                            class="w-full h-full object-cover arch-frame"
+                        >
+                    </div>
 
                     <span class="inline-block text-[11px] uppercase tracking-[0.22em] text-sage font-medium mb-2">The Groom</span>
                     <h3 class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal mb-1">Ghoni</h3>
-                    <!-- Placeholder Nama Lengkap (Mudah Diedit) -->
-                    <p class="font-serif italic text-lg text-gold-dark mb-4">Ghoni [Nama Lengkap], S.T.</p>
+                    <p class="font-serif italic text-lg text-gold-dark mb-4">Muhammad Abdhul Ghoni Syafiyyulloh, S.H.</p>
                     <div class="h-[1px] w-16 bg-sand mx-auto mb-4"></div>
                     <p class="text-xs text-muted leading-relaxed">
                         Putra dari pasangan<br>
-                        <strong class="text-charcoal font-medium">Bapak [Nama Ayah Ghoni]</strong><br>
-                        &amp; <strong class="text-charcoal font-medium">Ibu [Nama Ibu Ghoni]</strong>
+                        <strong class="text-charcoal font-medium">Bapak Sukono</strong><br>
+                        &amp; <strong class="text-charcoal font-medium">Ibu Fathonah Dewi</strong>
                     </p>
                 </div>
             </div>
@@ -353,7 +371,6 @@
                     <p class="uppercase tracking-[0.25em] text-xs text-sand mb-2">Menuju Hari Bahagia</p>
                     <h2 class="font-serif text-3xl sm:text-4xl font-medium mb-8">Sabtu, 23 Januari 2027</h2>
 
-                    <!-- Grid Angka Hitung Mundur -->
                     <div class="grid grid-cols-4 gap-2.5 sm:gap-5 max-w-lg mx-auto mb-8">
                         <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl py-4 px-2">
                             <span id="cd-days" class="block font-serif text-3xl sm:text-5xl font-semibold text-white">00</span>
@@ -373,7 +390,6 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Simpan ke Kalender -->
                     <div class="flex flex-wrap items-center justify-center gap-3">
                         <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Pernikahan+Varissa+%26+Ghoni&dates=20270123T000000Z/20270123T060000Z&details=Akad+Nikah+%26+Resepsi+Pernikahan+Varissa+%26+Ghoni&location=Ballroom+Hotel+HARRIS+Samarinda,+Jl.+Untung+Suropati+No.+35,+Kec.+Sungai+Kunjang,+Kota+Samarinda,+Kalimantan+Timur" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gold hover:bg-gold-dark text-white text-xs sm:text-sm font-medium transition shadow-md">
                             <i data-lucide="calendar-plus" class="w-4 h-4"></i>
@@ -401,7 +417,6 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-                <!-- Kartu Akad Nikah -->
                 <div class="bg-white/90 border border-sand rounded-3xl p-8 text-center shadow-sm hover:border-gold/50 transition reveal">
                     <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-ivory border border-gold/30 flex items-center justify-center text-gold-dark">
                         <i data-lucide="heart-handshake" class="w-6 h-6"></i>
@@ -417,7 +432,6 @@
                     </div>
                 </div>
 
-                <!-- Kartu Resepsi Pernikahan -->
                 <div class="bg-white/90 border border-sand rounded-3xl p-8 text-center shadow-sm hover:border-gold/50 transition reveal">
                     <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-ivory border border-gold/30 flex items-center justify-center text-gold-dark">
                         <i data-lucide="party-popper" class="w-6 h-6"></i>
@@ -434,7 +448,6 @@
                 </div>
             </div>
 
-            <!-- Kartu Lokasi Utama & Google Maps -->
             <div class="bg-white/90 border border-sand rounded-3xl p-6 sm:p-8 text-center shadow-sm reveal">
                 <div class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-sage font-medium mb-2">
                     <i data-lucide="map-pin" class="w-4 h-4 text-gold"></i>
@@ -447,7 +460,6 @@
                     Jl. Untung Suropati No. 35, Karang Asam Ulu, Kec. Sungai Kunjang, Kota Samarinda, Kalimantan Timur 75126
                 </p>
 
-                <!-- Embed Peta Interaktif -->
                 <div class="w-full h-64 sm:h-72 rounded-2xl overflow-hidden border border-sand mb-6 bg-cream">
                     <iframe 
                         title="Peta Lokasi Hotel HARRIS Samarinda"
@@ -478,55 +490,48 @@
             </div>
 
             <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 reveal">
-    <!-- Item Galeri 1: Laki-laki Latar Biru -->
-    <button type="button" onclick="openLightbox('1.png')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
-        <img src="1.png" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+1'" alt="Galeri 1 - Ghoni" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
-        <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
-            <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
-        </div>
-    </button>
+                <button type="button" onclick="openLightbox('1.png')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
+                    <img src="1.png" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+1'" alt="Galeri 1 - Ghoni" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
+                        <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
+                    </div>
+                </button>
 
-    <!-- Item Galeri 2: Perempuan Latar Biru -->
-    <button type="button" onclick="openLightbox('2.png')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
-        <img src="2.png" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+2'" alt="Galeri 2 - Varissa" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
-        <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
-            <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
-        </div>
-    </button>
+                <button type="button" onclick="openLightbox('2.png')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
+                    <img src="2.png" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+2'" alt="Galeri 2 - Varissa" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
+                        <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
+                    </div>
+                </button>
 
-    <!-- Item Galeri 3: Busana Adat Payung -->
-    <button type="button" onclick="openLightbox('AKSANA-132.jpg')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
-        <img src="AKSANA-132.jpg" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+3'" alt="Galeri 3 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
-        <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
-            <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
-        </div>
-    </button>
+                <button type="button" onclick="openLightbox('AKSANA-132.jpg')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
+                    <img src="AKSANA-132.jpg" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+3'" alt="Galeri 3 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
+                        <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
+                    </div>
+                </button>
 
-    <!-- Item Galeri 4: Busana Adat Potret -->
-    <button type="button" onclick="openLightbox('AKSANA-225.jpg')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
-        <img src="AKSANA-225.jpg" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+4'" alt="Galeri 4 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
-        <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
-            <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
-        </div>
-    </button>
+                <button type="button" onclick="openLightbox('AKSANA-225.jpg')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
+                    <img src="AKSANA-225.jpg" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+4'" alt="Galeri 4 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
+                        <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
+                    </div>
+                </button>
 
-    <!-- Item Galeri 5: Momen Hangat Pasangan -->
-    <button type="button" onclick="openLightbox('IMG_5565 (1).PNG')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
-        <img src="IMG_5565 (1).PNG" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+5'" alt="Galeri 5 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
-        <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
-            <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
-        </div>
-    </button>
+                <button type="button" onclick="openLightbox('IMG_5565 (1).PNG')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
+                    <img src="IMG_5565 (1).PNG" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+5'" alt="Galeri 5 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
+                        <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
+                    </div>
+                </button>
 
-    <!-- Item Galeri 6: Potret Cermin -->
-    <button type="button" onclick="openLightbox('IMG_5569 (1).PNG')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
-        <img src="IMG_5569 (1).PNG" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+6'" alt="Galeri 6 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
-        <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
-            <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
-        </div>
-    </button>
-</div>
-
+                <button type="button" onclick="openLightbox('IMG_5569 (1).PNG')" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-cream border border-sand focus:outline-none">
+                    <img src="IMG_5569 (1).PNG" onerror="this.src='https://placehold.co/600x800/F3EDE2/8F6F3E?text=Galeri+6'" alt="Galeri 6 - Prewedding Varissa & Ghoni" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/20 transition flex items-center justify-center">
+                        <i data-lucide="zoom-in" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition"></i>
+                    </div>
+                </button>
+            </div>
         </section>
 
         <!-- =================================================================
@@ -542,7 +547,6 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
-                <!-- Kartu Rekening 1 (Bank BCA - Placeholder) -->
                 <div class="bg-gradient-to-br from-white to-cream border border-gold/30 rounded-3xl p-7 shadow-sm relative overflow-hidden">
                     <div class="flex items-center justify-between mb-6">
                         <span class="font-serif text-2xl font-bold text-charcoal tracking-wide">BANK BCA</span>
@@ -559,7 +563,6 @@
                     </button>
                 </div>
 
-                <!-- Kartu Rekening 2 (Bank Mandiri / E-Wallet - Placeholder) -->
                 <div class="bg-gradient-to-br from-white to-cream border border-gold/30 rounded-3xl p-7 shadow-sm relative overflow-hidden">
                     <div class="flex items-center justify-between mb-6">
                         <span class="font-serif text-2xl font-bold text-charcoal tracking-wide">BANK MANDIRI</span>
@@ -591,7 +594,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start reveal">
-                <!-- Form RSVP & Ucapan -->
                 <div class="lg:col-span-5 bg-white/90 border border-sand rounded-3xl p-6 sm:p-8 shadow-sm">
                     <form id="rsvp-form" class="space-y-4">
                         <div>
@@ -627,7 +629,6 @@
                     </form>
                 </div>
 
-                <!-- Daftar Ucapan Tamu Real-time -->
                 <div class="lg:col-span-7 bg-white/90 border border-sand rounded-3xl p-6 sm:p-8 shadow-sm">
                     <div class="flex items-center justify-between pb-4 mb-4 border-b border-sand">
                         <h3 class="font-serif text-2xl font-semibold text-charcoal">Ucapan &amp; Doa Tamu</h3>
@@ -636,9 +637,7 @@
                         </span>
                     </div>
 
-                    <div id="wishes-list" class="space-y-4 max-h-[380px] overflow-y-auto pr-2 custom-scrollbar">
-                        <!-- Daftar ucapan akan dirender via JavaScript -->
-                    </div>
+                    <div id="wishes-list" class="space-y-4 max-h-[380px] overflow-y-auto pr-2 custom-scrollbar"></div>
                 </div>
             </div>
         </section>
@@ -676,8 +675,7 @@
     <!-- =====================================================================
          JAVASCRIPT INTERAKTIF
     ====================================================================== -->
-    <script>
-        // Inisialisasi Ikon Lucide
+        <script>
         lucide.createIcons();
 
         // -----------------------------------------------------------------
@@ -695,20 +693,31 @@
         })();
 
         // -----------------------------------------------------------------
-        // 2. PEMUTAR MUSIK LATAR INSTRUMENTAL LEMBUT (WEB AUDIO API)
+        // 2. PEMUTAR MUSIK LATAR (AUDIO FILE / URL + FALLBACK NADA LEMBUT)
         // -----------------------------------------------------------------
+        const CUSTOM_MUSIC_URL = "REASON.mp3";
+        const CUSTOM_MUSIC_TITLE = "REASON.mp3";
+
+        const bgAudio = document.getElementById('bg-audio');
+        let currentTrackSource = CUSTOM_MUSIC_URL ? 'audio' : 'synth';
+        let currentTrackTitle = CUSTOM_MUSIC_URL ? CUSTOM_MUSIC_TITLE : 'Nada Lembut Bawaan';
+
         let audioCtx = null;
         let isPlaying = false;
         let melodyInterval = null;
         let noteStep = 0;
 
-        // Progresi akor & melodi lembut (F Major / D Minor romantis)
         const gentleNotes = [
-            261.63, 329.63, 392.00, 493.88, // Cmaj7
-            220.00, 261.63, 329.63, 392.00, // Am7
-            174.61, 220.00, 261.63, 349.23, // Fmaj7
-            196.00, 246.94, 293.66, 392.00  // G6
+            261.63, 329.63, 392.00, 493.88,
+            220.00, 261.63, 329.63, 392.00,
+            174.61, 220.00, 261.63, 349.23,
+            196.00, 246.94, 293.66, 392.00
         ];
+
+        function updateTrackLabel() {
+            const label = document.getElementById('music-track-label');
+            if (label) label.textContent = currentTrackTitle;
+        }
 
         function playSingleSoftNote(freq) {
             if (!audioCtx) return;
@@ -730,7 +739,7 @@
             osc.stop(now + 2.5);
         }
 
-        function startAmbientMusic() {
+        function startSynthLoop() {
             try {
                 if (!audioCtx) {
                     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -739,16 +748,13 @@
                 if (audioCtx.state === 'suspended') {
                     audioCtx.resume();
                 }
-                if (isPlaying) return;
-
-                isPlaying = true;
-                updateMusicUI();
+                if (melodyInterval) clearInterval(melodyInterval);
 
                 playSingleSoftNote(gentleNotes[noteStep % gentleNotes.length]);
                 noteStep++;
 
                 melodyInterval = setInterval(() => {
-                    if (!isPlaying) return;
+                    if (!isPlaying || currentTrackSource !== 'synth') return;
                     playSingleSoftNote(gentleNotes[noteStep % gentleNotes.length]);
                     noteStep++;
                 }, 950);
@@ -757,13 +763,59 @@
             }
         }
 
-        function stopAmbientMusic() {
-            isPlaying = false;
+        function stopSynthLoop() {
             if (melodyInterval) {
                 clearInterval(melodyInterval);
                 melodyInterval = null;
             }
+        }
+
+        async function startAmbientMusic() {
+            if (currentTrackSource === 'audio' && bgAudio.src) {
+                stopSynthLoop();
+                try {
+                    await bgAudio.play();
+                    isPlaying = true;
+                    updateMusicUI();
+                    return;
+                } catch (err) {
+                    console.warn('Gagal memutar file audio, beralih ke nada bawaan:', err);
+                    currentTrackSource = 'synth';
+                    currentTrackTitle = 'Nada Lembut Bawaan (Fallback)';
+                    updateTrackLabel();
+                }
+            }
+
+            isPlaying = true;
             updateMusicUI();
+            startSynthLoop();
+        }
+
+        function stopAmbientMusic() {
+            isPlaying = false;
+            bgAudio.pause();
+            stopSynthLoop();
+            updateMusicUI();
+        }
+
+        function setCustomAudioSource(url, title) {
+            stopAmbientMusic();
+            bgAudio.src = url;
+            bgAudio.load();
+            currentTrackSource = 'audio';
+            currentTrackTitle = title || url.split('/').pop() || 'Lagu Kustom';
+            updateTrackLabel();
+            startAmbientMusic();
+        }
+
+        function resetToDefaultSynth() {
+            stopAmbientMusic();
+            bgAudio.removeAttribute('src');
+            bgAudio.load();
+            currentTrackSource = 'synth';
+            currentTrackTitle = 'Nada Lembut Bawaan';
+            updateTrackLabel();
+            startAmbientMusic();
         }
 
         function updateMusicUI() {
@@ -779,12 +831,50 @@
             lucide.createIcons();
         }
 
+        if (CUSTOM_MUSIC_URL) {
+            bgAudio.src = CUSTOM_MUSIC_URL;
+        }
+        updateTrackLabel();
+
         document.getElementById('music-toggle-btn').addEventListener('click', () => {
             if (isPlaying) {
                 stopAmbientMusic();
             } else {
                 startAmbientMusic();
             }
+        });
+
+        const musicPopover = document.getElementById('music-popover');
+        document.getElementById('music-settings-btn').addEventListener('click', () => {
+            musicPopover.classList.toggle('hidden');
+        });
+        document.getElementById('close-music-popover').addEventListener('click', () => {
+            musicPopover.classList.add('hidden');
+        });
+
+        document.getElementById('apply-music-url-btn').addEventListener('click', () => {
+            const urlInput = document.getElementById('music-url-input');
+            const url = urlInput.value.trim();
+            if (!url) {
+                showToast('Masukkan tautan file audio terlebih dahulu.');
+                return;
+            }
+            setCustomAudioSource(url, 'Lagu dari URL');
+            showToast('Lagu latar diperbarui!');
+        });
+
+        document.getElementById('music-file-input').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const objectUrl = URL.createObjectURL(file);
+            setCustomAudioSource(objectUrl, file.name);
+            showToast(`Memutar: ${file.name}`);
+        });
+
+        document.getElementById('reset-default-music-btn').addEventListener('click', () => {
+            document.getElementById('music-url-input').value = '';
+            resetToDefaultSynth();
+            showToast('Kembali ke nada lembut bawaan.');
         });
 
         // -----------------------------------------------------------------
@@ -909,40 +999,19 @@
         }
 
         // -----------------------------------------------------------------
+         // -----------------------------------------------------------------
         // 8. FORM RSVP & BUKU TAMU INTERAKTIF (DENGAN LOCALSTORAGE)
         // -----------------------------------------------------------------
         const STORAGE_KEY = 'varissa_ghoni_wedding_wishes_v1';
 
-        const defaultWishes = [
-            {
-                name: 'Keluarga Besar Samarinda',
-                status: 'Hadir',
-                guests: '2 Orang',
-                message: 'Selamat menempuh hidup baru untuk Varissa & Ghoni! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.',
-                time: 'Baru saja'
-            },
-            {
-                name: 'Nadia Putri',
-                status: 'Hadir',
-                guests: '1 Orang',
-                message: 'MasyaAllah, lancar-lancar sampai hari H ya Varissa dan Ghoni! Sampai ketemu di Hotel HARRIS nanti.',
-                time: '1 jam lalu'
-            },
-            {
-                name: 'Rizky Pratama',
-                status: 'Hadir',
-                guests: '2 Orang',
-                message: 'Barakallahu lakuma wa baraka alaikuma wa jamaa bainakuma fi khair. Bahagia selalu untuk kalian berdua!',
-                time: '3 jam lalu'
-            }
-        ];
+        const defaultWishes = [];
 
         function loadWishes() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                return saved ? JSON.parse(saved) : defaultWishes;
+                return saved ? JSON.parse(saved) : [];
             } catch (e) {
-                return defaultWishes;
+                return [];
             }
         }
 
@@ -966,6 +1035,16 @@
             const counterEl = document.getElementById('wishes-counter');
 
             counterEl.textContent = `${wishes.length} Ucapan`;
+
+            if (wishes.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-ivory/80 border border-dashed border-sand text-center">
+                        <p class="text-xs sm:text-sm text-muted">Belum ada ucapan yang masuk. Jadilah yang pertama mengirimkan doa terbaik untuk Varissa &amp; Ghoni.</p>
+                    </div>
+                `;
+                return;
+            }
+
             listEl.innerHTML = wishes.map(item => {
                 const badgeClass = item.status === 'Hadir'
                     ? 'bg-sage/15 text-sage-dark border-sage/30'
@@ -986,7 +1065,6 @@
             }).join('');
         }
 
-        // Sembunyikan pilihan jumlah tamu jika memilih "Tidak Hadir"
         document.getElementById('attendance-status').addEventListener('change', function () {
             const wrapper = document.getElementById('guest-count-wrapper');
             if (this.value === 'Tidak Hadir') {
@@ -1041,5 +1119,4 @@
         window.addEventListener('scroll', triggerScrollReveal);
         window.addEventListener('load', triggerScrollReveal);
     </script>
-</body>
-</html>
+
